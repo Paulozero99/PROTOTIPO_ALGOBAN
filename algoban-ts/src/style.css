@@ -1,0 +1,94 @@
+:root {
+  --bg: #07070f; --panel: #14142a; --fg: #f5f5ff; --line: #3b3b78;
+  --floor: #0d0d1c; --wall: #5b3df5; --wall-line: #2b1a99;
+  --goal: #00ff88; --box: #ff8a00; --box-done: #00c853;
+  --player: #ff4da6; --accent: #00e5ff; --error: #ff1744;
+  --cmd: 56px; /* lado de todo bloco de comando */
+}
+* { box-sizing: border-box; border-radius: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; }
+main { max-width: 1200px; margin: 0 auto; padding: 16px; text-align: center; }
+h1 { margin: 0 0 8px; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 8px 0; }
+#fase-nome { font-weight: 700; color: var(--goal); }
+
+/* Painel de comandos à esquerda, tabuleiro à direita (empilha em telas estreitas) */
+.game { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+.board-area { order: -1; }
+@media (min-width: 800px) {
+  .game { grid-template-columns: 380px 1fr; align-items: stretch; }
+  .board-area { order: 0; }
+}
+/* Canvas centralizado na área do tabuleiro */
+.board-area { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70vh; padding-top: calc(3em + 16px); }
+canvas { display: block; margin: 8px auto; max-width: 100%; border: 3px solid var(--line); }
+#msg { margin: 16px 0 0; min-height: 3em; font-weight: 600; }
+
+button { font: inherit; color: var(--fg); background: var(--panel); border: 2px solid var(--line); padding: 8px 12px; min-height: 44px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 800; }
+
+.panel { background: var(--panel); border: 3px solid var(--line); padding: 12px; }
+.panel h2 { margin: 0 0 8px; font-size: 1.1rem; color: var(--player); text-transform: uppercase; }
+
+/* O quadrado onde os blocos são soltos: a grade é só estética (cada célula = um bloco) */
+.program { list-style: none; margin: 8px auto; padding: 0; width: calc(var(--cmd) * 6 + 6px); max-width: 100%; aspect-ratio: 1;
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0; overflow-y: auto;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: var(--cmd) var(--cmd);
+  border: 3px solid var(--line); }
+.program.over { border-color: var(--accent); }
+.program li { display: block; }
+
+/* Blocos de comando (paleta e quadrado): mesma área, sem bordas arredondadas */
+.chip, .palette button { width: var(--cmd); height: var(--cmd); min-height: 0; padding: 0; font-size: 1.7rem; font-weight: 700;
+  touch-action: none; user-select: none; cursor: grab; }
+.chip { background: var(--panel); border-color: var(--player); color: var(--player); }
+.palette button { color: var(--accent); border-color: var(--accent); }
+.chip.active { background: var(--accent); border-color: var(--accent); color: #000; }
+.chip.failed { background: var(--error); border-color: var(--error); color: #fff; }
+.chip.dragging { opacity: 0.35; }
+.chip.drop-before { box-shadow: inset 6px 0 0 var(--accent); }
+.chip.drop-after { box-shadow: inset -6px 0 0 var(--accent); }
+
+.ghost { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; width: var(--cmd); height: var(--cmd);
+  display: flex; align-items: center; justify-content: center; font-size: 1.7rem; font-weight: 700;
+  background: var(--accent); color: #000; box-shadow: 0 4px 12px rgba(0,0,0,.6); }
+
+/* Tela inicial */
+#tela-menu h2 { margin: 24px 0 4px; color: var(--player); text-transform: uppercase; }
+.sub { margin: 0 0 20px; opacity: 0.85; }
+.fases { list-style: none; margin: 0 auto; padding: 0; max-width: 760px; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.fase-btn { width: 100%; min-height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border-color: var(--line); background: var(--panel); }
+.fase-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--bg); }
+.fase-btn b { font-size: 2rem; line-height: 1; color: var(--accent); }
+.fase-btn small { font-size: 0.85rem; opacity: 0.9; }
+.fase-btn.feita { border-color: var(--goal); }
+.fase-btn.feita b { color: var(--goal); }
+
+/* Fundo animado (Balatro) atrás da tela de título e da seleção de fases */
+#fundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; }
+.logo { margin: 0 0 8px; }
+
+/* Tela de título */
+#tela-titulo { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.titulo-grande { margin: 0; font-size: clamp(3rem, 14vw, 8rem); line-height: 1; letter-spacing: 6px; color: var(--fg);
+  text-shadow: 6px 6px 0 var(--player), 12px 12px 0 var(--wall-line); }
+#tela-titulo .sub { margin: 12px 0 28px; font-size: 1.15rem; font-weight: 600; text-shadow: 2px 2px 0 var(--bg); }
+button.jogar { font-size: 1.8rem; padding: 14px 56px; box-shadow: 6px 6px 0 var(--wall-line); }
+button.jogar:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--wall-line); }
+
+/* Botão de sair (casinha) */
+button.icone { width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Fases bloqueadas */
+.fase-btn:disabled { border-style: dashed; }
+.fase-btn:disabled b { color: var(--line); }
+.fase-btn small { text-shadow: none; }
+#tela-menu h2, #tela-menu .sub { text-shadow: 2px 2px 0 var(--bg); }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algoban</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas id="fundo" aria-hidden="true"></canvas>
+  <main>
+    <!-- Tela de título -->
+    <section id="tela-titulo">
+      <h1 class="titulo-grande">Algoban</h1>
+      <p class="sub">Programe o caminho. Empurre as caixas.</p>
+      <button id="jogar" class="primary jogar">▶ Jogar</button>
+    </section>
+
+    <h1 id="logo" class="logo" hidden>Algoban</h1>
+
+    <!-- Tela inicial: escolha da fase -->
+    <section id="tela-menu" aria-labelledby="menu-titulo" hidden>
+      <h2 id="menu-titulo">Escolha uma fase</h2>
+      <p class="sub">Monte o algoritmo com blocos e leve as caixas até os destinos.</p>
+      <ol id="lista-fases" class="fases"></ol>
+    </section>
+
+    <!-- Tela do jogo -->
+    <section id="tela-jogo" hidden>
+      <div class="bar">
+        <button id="menu" class="icone" aria-label="Sair para a seleção de fases" title="Sair">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 12h3v9h6v-6h4v6h6v-9h3z"/></svg>
+        </button>
+        <span id="fase-nome"></span>
+        <span>Comandos: <b id="count">0</b></span>
+      </div>
+    <div class="game">
+      <section class="panel" aria-labelledby="program-title">
+        <h2 id="program-title">Seu algoritmo</h2>
+        <div class="bar">
+          <button id="run" class="primary">▶ Executar</button>
+          <button id="next" class="primary" hidden>Próxima ▶▶</button>
+          <button id="reiniciar">↺ Reiniciar</button>
+          <button id="clear">Limpar</button>
+        </div>
+        <ol id="program" class="program" aria-label="Algoritmo: sequência de comandos"></ol>
+        <div class="bar palette">
+          <button data-dir="up" aria-label="Cima">↑</button>
+          <button data-dir="down" aria-label="Baixo">↓</button>
+          <button data-dir="left" aria-label="Esquerda">←</button>
+          <button data-dir="right" aria-label="Direita">→</button>
+        </div>
+      </section>
+
+      <section class="board-area">
+        <canvas id="board" aria-label="Tabuleiro do jogo" role="img"></canvas>
+        <p id="msg" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
